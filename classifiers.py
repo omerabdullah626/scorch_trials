@@ -58,7 +58,12 @@ def euclideanDistance(a, b):
     of the same length): sqrt((a1 - b1)^2 + (a2 - b2)^2 + ...).
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+
+    total = 0
+    for i in range(len(a)):
+        d = a[i] - b[i]
+        total = total + d * d
+    return math.sqrt(total)
 
 
 def manhattanDistance(a, b):
@@ -66,7 +71,13 @@ def manhattanDistance(a, b):
     Q1: the sum of the absolute differences: |a1 - b1| + |a2 - b2| + ...
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    total = 0
+    for i in range(len(a)):
+        d = a[i] - b[i]
+        if d < 0:
+            d = -d
+        total = total + d
+    return total
 
 
 class MinMaxScaler:
