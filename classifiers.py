@@ -152,7 +152,10 @@ class KNNClassifier:
         in their original order: training example i is data[i], labels[i].
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        self.data = []
+        for row in data:
+            self.data.append(list(row))
+        self.labels = list(labels)
 
     def neighbours(self, datum):
         """
@@ -162,7 +165,15 @@ class KNNClassifier:
         You may assume that 1 <= k <= the number of training examples.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        pairs = []
+        for i in range(len(self.data)):
+            d = self.distance(datum, self.data[i])
+            pairs.append((d, i))
+        pairs.sort()
+        result = []
+        for j in range(self.k):
+            result.append(pairs[j][1])
+        return result
 
     def classify(self, datum):
         """
@@ -172,7 +183,19 @@ class KNNClassifier:
         in the list returned by neighbours.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        near = self.neighbours(datum)
+        counts = {}
+        for i in near:
+            lab = self.labels[i]
+            if lab in counts:
+                counts[lab] = counts[lab] + 1
+            else:
+                counts[lab] = 1
+        best = max(counts.values())
+        for i in near:
+            lab = self.labels[i]
+            if counts[lab] == best:
+                return lab
 
     def classifyAll(self, data):
         return [self.classify(d) for d in data]
