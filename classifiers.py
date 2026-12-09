@@ -102,7 +102,16 @@ class MinMaxScaler:
         Returns self, so that you can write MinMaxScaler().fit(data).
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        self.mins = []
+        self.maxs = []
+        n = len(data[0])
+        for j in range(n):
+            col = []
+            for row in data:
+                col.append(row[j])
+            self.mins.append(min(col))
+            self.maxs.append(max(col))
+        return self
 
     def transform(self, data):
         """
@@ -110,7 +119,18 @@ class MinMaxScaler:
         passed in must not change.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        out = []
+        for row in data:
+            new = []
+            for j in range(len(row)):
+                low = self.mins[j]
+                high = self.maxs[j]
+                if high == low:
+                    new.append(0.0)
+                else:
+                    new.append((row[j] - low) / (high - low))
+            out.append(new)
+        return out
 
 
 # ----------------------------------------------------------------------
