@@ -176,7 +176,19 @@ class NaiveBayesClassifier:
         one document counts once for that document.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        self.labels = sorted(set(labels))
+        self.vocabulary = set()
+        self.totalDocs = len(documents)
+        self.docCount = {}
+        self.wordCount = {}
+        for label in self.labels:
+            self.docCount[label] = 0
+            self.wordCount[label] = {}
+        for document, label in zip(documents, labels):
+            self.docCount[label] += 1
+            for token in set(document):
+                self.vocabulary.add(token)
+                self.wordCount[label][token] = self.wordCount[label].get(token, 0) + 1
 
     def prior(self, label):
         """
@@ -184,7 +196,7 @@ class NaiveBayesClassifier:
                        / (number of training documents)
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.docCount[label] / self.totalDocs
 
     def likelihood(self, token, label):
         """
@@ -204,7 +216,10 @@ class NaiveBayesClassifier:
         You only need to handle tokens that are in the vocabulary.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        docsWith = self.wordCount[label].get(token, 0)
+        top = docsWith + self.smoothing
+        bottom = self.docCount[label] + 2 * self.smoothing
+        return top / bottom
 
     # Q4 ---------------------------------------------------------------
     def logJointProbabilities(self, document):
@@ -224,7 +239,20 @@ class NaiveBayesClassifier:
         vocabulary (underflow).
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        words = set(document)
+        result = {}
+
+        for label in self.labels:
+            total = math.log(self.prior(label))
+            for token in self.vocabulary:
+                p = self.likelihood(token, label)
+                if token in words:
+                    total += math.log(p)
+                else:
+                    total += math.log(1 - p)
+            result[label] = total
+
+        return result
 
     def classify(self, document):
         """
@@ -232,7 +260,14 @@ class NaiveBayesClassifier:
         of them in self.labels).
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        scores = self.logJointProbabilities(document)
+        bestLabel = self.labels[0]
+
+        for label in self.labels:
+            if scores[label] > scores[bestLabel]:
+                bestLabel = label
+
+        return bestLabel
 
     def posteriors(self, document):
         """
@@ -241,7 +276,14 @@ class NaiveBayesClassifier:
         util.logSumExp will help.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        scores = self.logJointProbabilities(document)
+        logTotal = util.logSumExp(list(scores.values()))
+        result = {}
+
+        for label in self.labels:
+            result[label] = math.exp(scores[label] - logTotal)
+
+        return result
 
     def classifyAll(self, documents):
         return [self.classify(d) for d in documents]
